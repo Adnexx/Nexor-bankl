@@ -115,11 +115,58 @@ function Textarea({ label, error, ...props }) {
     </label>
   );
 }
+function PasswordInput({ label, value, onChange, autoComplete }) {
+  const [show, setShow] = useState(false);
 
+  return (
+    <label className="field passwordField">
+      <span className="fieldLabel">{label}</span>
+
+      <div className="passwordInner">
+        <input
+          className="input"
+          type={show ? "text" : "password"}
+          value={value}
+          onChange={onChange}
+          placeholder="••••••••"
+          autoComplete={autoComplete}
+        />
+        <button
+          type="button"
+          className="eyeBtn"
+          onClick={() => setShow((v) => !v)}
+          aria-label={show ? "Скрыть пароль" : "Показать пароль"}
+        >
+          {show ? (
+            // 👁 видно
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M1 12C3.5 7 7.5 4 12 4C16.5 4 20.5 7 23 12C20.5 17 16.5 20 12 20C7.5 20 3.5 17 1 12Z"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+            </svg>
+          ) : (
+            // 🚫👁 скрыто
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M1 12C3.5 7 7.5 4 12 4C16.5 4 20.5 7 23 12C20.5 17 16.5 20 12 20C7.5 20 3.5 17 1 12Z"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+              <line x1="3" y1="3" x2="21" y2="21" stroke="currentColor" strokeWidth="2" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </label>
+  );
+}
 function AuthModal({ open, view, onClose, onSwitch }) {
   const [loginForm, setLoginForm] = useState({ identity: "", password: "" });
   const [regForm, setRegForm] = useState({ phone: "", email: "", password: "", username: "", birthDay: "", birthMonth: "" });
-
   if (!open) return null;
   const close = () => onClose?.();
 
@@ -136,7 +183,6 @@ function AuthModal({ open, view, onClose, onSwitch }) {
     alert("Регистрация отправлена (демо).");
     close();
   };
-
   return (
     <div className="modal">
       <button className="backdrop" onClick={close} aria-label="Закрыть" />
@@ -145,44 +191,66 @@ function AuthModal({ open, view, onClose, onSwitch }) {
           <h3 className="modalTitle">{view === "login" ? "Вход" : "Регистрация"}</h3>
           <button className="iconBtn" onClick={close} type="button" aria-label="Закрыть">✕</button>
         </div>
-        <button className="iconBtn iconInfo" type="button">i</button>
         <div className="modalBody">
           {view === "login" ? (
             <form className="form" onSubmit={submitLogin}>
-              <Input label="Логин или Email" value={loginForm.identity} onChange={(e) => setLoginForm((s) => ({ ...s, identity: e.target.value }))} placeholder="example@mail.com или login" autoComplete="username" />
-              <Input label="Пароль" type="password" value={loginForm.password} onChange={(e) => setLoginForm((s) => ({ ...s, password: e.target.value }))} placeholder="••••••••" autoComplete="current-password" />
+              <Input
+                label="Логин или Email"
+                value={loginForm.identity}
+                onChange={(e) => setLoginForm((s) => ({ ...s, identity: e.target.value }))}
+                placeholder="example@mail.com или login"
+                autoComplete="username"
+              />
+
+              <PasswordInput
+                label="Пароль"
+                value={loginForm.password}
+                onChange={(e) => setLoginForm((s) => ({ ...s, password: e.target.value }))}
+                autoComplete="current-password"
+              />
+
               <button className="btn primary" type="submit">Войти</button>
-              <div className="authSwitch">Нет аккаунта? <button className="link" type="button" onClick={() => onSwitch?.("register")}>Регистрация</button></div>
-            </form>
-          ) : (
-            <form className="form" onSubmit={submitRegister}>
-              <Input label="Номер телефона" value={regForm.phone} onChange={(e) => setRegForm((s) => ({ ...s, phone: e.target.value }))} placeholder="+998 __ ___ __ __" inputMode="tel" />
-              <Input label="Email" type="email" value={regForm.email} onChange={(e) => setRegForm((s) => ({ ...s, email: e.target.value }))} placeholder="example@mail.com" autoComplete="email" />
-              <Input label="Придумай логин" value={regForm.username} onChange={(e) => setRegForm((s) => ({ ...s, username: e.target.value }))} placeholder="nexora_user" autoComplete="username" />
-              <Input label="Пароль" type="password" value={regForm.password} onChange={(e) => setRegForm((s) => ({ ...s, password: e.target.value }))} placeholder="••••••••" autoComplete="new-password" />
-              <div className="authRow2">
-                <label className="field">
-                  <span className="fieldLabel">День (вручную)</span>
-                  <input className="input" value={regForm.birthDay} onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 2); setRegForm((s) => ({ ...s, birthDay: v })); }} placeholder="1-31" inputMode="numeric" />
-                </label>
-                <label className="field">
-                  <span className="fieldLabel">Месяц</span>
-                  <select className="input" value={regForm.birthMonth} onChange={(e) => setRegForm((s) => ({ ...s, birthMonth: e.target.value }))}>
-                    <option value="">Выбери месяц</option>
-                    {MONTHS_RU.map((m, i) => (<option key={m} value={String(i + 1)}>{m}</option>))}
-                  </select>
-                </label>
+              <div className="authSwitch">
+                Нет аккаунта?{" "}
+                <button className="link" type="button" onClick={() => onSwitch?.("register")}>
+                  Регистрация
+                </button>
               </div>
-              <button className="btn primary" type="submit">Создать аккаунт</button>
-              <div className="authSwitch">Уже есть аккаунт? <button className="link" type="button" onClick={() => onSwitch?.("login")}>Войти</button></div>
             </form>
-          )}
+          ) :
+            (
+              <form className="form" onSubmit={submitRegister}>
+                <Input label="Укажите номер телефона" value={regForm.phone} onChange={(e) => setRegForm((s) => ({ ...s, phone: e.target.value }))} placeholder="+998 __ ___ __ __" inputMode="tel" />
+                <Input label="Введите электронную почту" type="email" value={regForm.email} onChange={(e) => setRegForm((s) => ({ ...s, email: e.target.value }))} placeholder="example@mail.com" autoComplete="email" />
+                <Input label="Придумай логин" value={regForm.username} onChange={(e) => setRegForm((s) => ({ ...s, username: e.target.value }))} placeholder="nexora_user" autoComplete="username" />
+                <PasswordInput
+                  label="Придумайте пароль"
+                  value={regForm.password}
+                  onChange={(e) => setRegForm((s) => ({ ...s, password: e.target.value }))}
+                  autoComplete="new-password"
+                />
+                <div className="authRow2">
+                  <label className="field">
+                    <span className="fieldLabel">День рождения</span>
+                    <input className="input" value={regForm.birthDay} onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 2); setRegForm((s) => ({ ...s, birthDay: v })); }} placeholder="1-31" inputMode="numeric" />
+                  </label>
+                  <label className="field">
+                    <span className="fieldLabel">Месяц рождения</span>
+                    <select className="input" value={regForm.birthMonth} onChange={(e) => setRegForm((s) => ({ ...s, birthMonth: e.target.value }))}>
+                      <option value="">Выбери месяц</option>
+                      {MONTHS_RU.map((m, i) => (<option key={m} value={String(i + 1)}>{m}</option>))}
+                    </select>
+                  </label>
+                </div>
+                <button className="btn primary" type="submit">Создать аккаунт</button>
+                <div className="authSwitch">Уже есть аккаунт? <button className="link" type="button" onClick={() => onSwitch?.("login")}>Войти</button></div>
+              </form>
+            )}
         </div>
       </div>
-    </div>
+    </div >
   );
 }
-
 /* --- PAGE COMPONENTS --- */
 
 function Home({ onOpenModal }) {
@@ -242,14 +310,12 @@ function Home({ onOpenModal }) {
     </div>
   );
 }
-
 function Pricing({ onPick }) {
   const plans = [
     { name: "Start", price: "0 UZS/мес", transfers: "до 20/мес", cashback: "до 1%" },
     { name: "Plus", price: "15 000 UZS/мес", transfers: "безлимит", cashback: "до 3%", hot: true },
     { name: "Pro", price: "35 000 UZS/мес", transfers: "безлимит", cashback: "до 5%" },
   ];
-
   return (
     <div className="stack">
       <div className="sectionHead"><h2 className="h2">Тарифы</h2><p className="muted">Пример тарифов для витрины Nexora Bank.</p></div>
@@ -271,7 +337,6 @@ function Pricing({ onPick }) {
     </div>
   );
 }
-
 function Security() {
   return (
     <div className="stack">
@@ -291,7 +356,6 @@ function Security() {
     </div>
   );
 }
-
 function FAQ() {
   const items = [
     { q: "Как открыть счёт?", a: "На главной нажми «Открыть счёт». В реальности это будет форма + API." },
@@ -299,7 +363,6 @@ function FAQ() {
     { q: "Как восстановить доступ?", a: "Добавим «Забыли пароль» и подтверждение по SMS/Email." },
   ];
   const [open, setOpen] = useState(0);
-
   return (
     <div className="stack">
       <div className="sectionHead"><h2 className="h2">FAQ</h2><p className="muted">Частые вопросы клиентов.</p></div>
@@ -317,12 +380,10 @@ function FAQ() {
     </div>
   );
 }
-
 function Contact() {
   const [toast, setToast] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", message: "" });
   const [err, setErr] = useState({});
-
   const validate = () => {
     const e = {};
     if (form.name.trim().length < 2) e.name = "Введите имя (мин. 2 символа)";
@@ -331,7 +392,6 @@ function Contact() {
     setErr(e);
     return Object.keys(e).length === 0;
   };
-
   const submit = (ev) => {
     ev.preventDefault();
     setToast("");
@@ -339,7 +399,6 @@ function Contact() {
     setToast("✅ Заявка отправлена (демо).");
     setForm({ name: "", phone: "", message: "" });
   };
-
   return (
     <div className="stack">
       <div className="sectionHead"><h2 className="h2">Контакты</h2><p className="muted">Оставь заявку — мы ответим.</p></div>
@@ -367,9 +426,7 @@ function Contact() {
     </div>
   );
 }
-
 /* --- ВЫНЕСЕННЫЕ КОМПОНЕНТЫ (ИСПРАВЛЕНИЕ ОШИБКИ) --- */
-
 function BudgetControl() {
   const summary = { income: 8_500_000, expense: 6_300_000, balance: 2_200_000 };
   const categories = [

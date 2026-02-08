@@ -1147,3 +1147,127 @@ body {
 .notranslate {
     translate: no;
 }
+
+.passwordWrapper {
+    position: relative;
+}
+
+.passwordWrapper .iconBtn {
+    position: absolute;
+    right: 12px;
+    top: 38px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #9ca3af;
+}
+
+.eyeBtn {
+    color: #9ca3af;
+}
+
+.eyeBtn:hover {
+    color: #e5e7eb;
+}
+
+.passwordField .passwordInner {
+    position: relative;
+}
+
+.passwordField .passwordInner .input {
+    padding-right: 52px;
+}
+
+.eyeBtn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .10);
+    background: rgba(255, 255, 255, .06);
+    color: #9ca3af;
+    cursor: pointer;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+
+/* Мобильная адаптация */
+@media (max-width: 520px) {
+    .modalBox {
+        width: calc(100% - 20px);
+        border-radius: 14px;
+    }
+
+    .btn.primary {
+        width: 100%;
+    }
+
+    .authRow2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+.eyeBtn:hover {
+    background: rgba(255, 255, 255, .10);
+    color: #e5e7eb;
+}
+
+.eyeBtn:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+/* --- Eye button (show/hide password) --- */
+.passwordField .passwordInner {
+    position: relative;
+}
+
+.passwordField .passwordInner .input {
+    padding-right: 46px;
+    /* место под глаз */
+}
+
+.eyeBtn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+
+    color: #9ca3af;
+    /* серый */
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+}
+
+.eyeBtn:hover {
+    color: #e5e7eb;
+}
+
+.eyeBtn:focus {
+    outline: none;
+}
+
+.eyeBtn:focus-visible {
+    outline: 2px solid rgba(59, 130, 246, .6);
+    border-radius: 8px;
+}
